@@ -737,3 +737,10 @@ window.UA_CATIMG = {
   "pos": "50% 50%"
  }
 };
+
+// Portada (Inicio): productos que salen en cada fila. Usa el "id" de cada producto.
+// Cambia el orden o los ids cuando quieras y vuelve a publicar.
+window.UA_HOME = {
+ "novedades": ["parapente-zeno", "mini-nevaluz", "estrellas-frozen", "estrella-navidad", "pina-navidad", "mando", "pendientes-palmera", "squishies-taba"],
+ "masVendido": ["mini-warp", "bandeja-resina", "pulseras-cierre", "mini-skyzorro", "conjunto-profe", "pulsera-paracord", "mini-qatar", "llaveros-marinas", "pulsera-flor", "huellas"]
+};
