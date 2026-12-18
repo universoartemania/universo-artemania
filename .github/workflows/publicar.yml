@@ -27,7 +27,10 @@ jobs:
           ZIP=$(ls -t *.zip | head -1)
           mkdir _site
           unzip -q "$ZIP" -d _site
-          ls _site
+      - name: Aplicar archivos sueltos del repositorio (sustituyen a los del zip)
+        run: |
+          rsync -a --exclude .git --exclude .github --exclude '*.zip' --exclude _site ./ _site/
+          ls -R _site | head -50
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
