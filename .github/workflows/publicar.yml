@@ -30,6 +30,7 @@ jobs:
       - name: Aplicar archivos sueltos del repositorio (sustituyen a los del zip)
         run: |
           rsync -a --exclude .git --exclude .github --exclude '*.zip' --exclude _site ./ _site/
+          sed -i -E 's#href="/?index\.html"#href="/"#g' _site/*.html
           ls -R _site | head -50
       - uses: actions/upload-pages-artifact@v3
         with:
