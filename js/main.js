@@ -2,6 +2,19 @@
 // Cada sección es ahora una página independiente (index.html, categorias.html, tienda.html,
 // sobre-nosotros.html y contacto.html). Este archivo se carga en todas.
 (function () {
+  // Textos SEO: si un producto no trae "alt" o "desc" en data.js, se toman de las tarjetas escritas en la página.
+  (function () {
+    var seo = {};
+    document.querySelectorAll('[data-open]').forEach(function (b) {
+      var c = b.closest('.card'), i = b.querySelector('img'), d = c && c.querySelector('.desc');
+      seo[b.getAttribute('data-open')] = { alt: i ? i.getAttribute('alt') : '', desc: d ? d.textContent : '' };
+    });
+    (window.UA_PRODUCTS || []).forEach(function (p) {
+      var x = seo[p.id]; if (!x) return;
+      if (!p.alt && x.alt) p.alt = x.alt;
+      if (!p.desc && x.desc) p.desc = x.desc;
+    });
+  })();
   // Tu número de WhatsApp con prefijo de país, sin + ni espacios (ejemplo: 34600123456).
   // Si se deja vacío, los botones de consulta llevan al formulario de contacto.
   var WHATSAPP = '34661926299';
@@ -65,11 +78,11 @@
     var card = function (p) {
       var f = isFav(p), n = p.photos.length;
       return '<article class="card"><div class="pic">' +
-        '<button class="pic-btn" type="button" data-open="' + p.id + '" aria-label="Ver fotos de ' + esc(full(p)) + '"><img src="' + p.cover + '" alt="' + esc(full(p)) + '" width="480" height="480" loading="lazy" decoding="async"></button>' +
+        '<button class="pic-btn" type="button" data-open="' + p.id + '" aria-label="Ver fotos de ' + esc(full(p)) + '"><img src="' + p.cover + '" alt="' + esc(p.alt || full(p)) + '" width="480" height="480" loading="lazy" decoding="async"></button>' +
         '<span class="tag">' + p.tag + '</span>' +
         (n > 1 ? '<span class="count-badge">' + n + ' fotos</span>' : '') +
         '<button class="heart" type="button" data-fav="' + p.id + '" aria-pressed="' + f + '" aria-label="' + (f ? 'Quitar de favoritos' : 'Marcar como favorito') + ': ' + esc(full(p)) + '">' + (f ? '♥' : '♡') + '</button></div>' +
-        '<div class="body"><h3>' + p.name + '</h3>' + (p.sub ? '<p class="sub">' + p.sub + '</p>' : '') + '<div class="row">' +
+        '<div class="body"><h3>' + p.name + '</h3>' + (p.sub ? '<p class="sub">' + p.sub + '</p>' : '') + (p.desc ? '<p class="desc">' + esc(p.desc) + '</p>' : '') + '<div class="row">' +
         (p.price ? '<span class="price">' + p.price + '</span>' : '<span class="price none">Consultar precio</span>') + askBtn(p) + '</div></div></article>';
     };
     var chipRow = function (attr, label, values, current, count) {
@@ -152,7 +165,7 @@
     var vShow = function () {
     var n = vProd.photos.length;
       $('vimg').src = vProd.photos[vI];
-      $('vimg').alt = full(vProd) + ' (foto ' + (vI + 1) + ' de ' + n + ')';
+      $('vimg').alt = (vProd.alt || full(vProd)) + ' (foto ' + (vI + 1) + ' de ' + n + ')';
       $('vcap').textContent = full(vProd) + (n > 1 ? ' · ' + (vI + 1) + ' / ' + n : '');
       $('vprev').hidden = n < 2; $('vnext').hidden = n < 2;
     };
