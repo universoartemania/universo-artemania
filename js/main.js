@@ -73,7 +73,11 @@
     var showFav = q('fav') === '1', mat = q('material'), tipo = q('tipo');
     var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); };
     var uniq = function (a) { return a.filter(function (v, k) { return a.indexOf(v) === k; }); };
-    var favOk = function (p) { return !showFav || isFav(p); };
+    // De los miniparamotores y parapentes, en la tienda salen solo estos; todos están en miniparamotores.html
+    var MINI = { page: 'miniparamotores.html', tipos: ['Miniparamotores', 'Parapentes'], shop: ['mini-warp', 'mini-skyzorro', 'mini-qatar'] };
+    if (MINI.tipos.indexOf(tipo) > -1 && !showFav) { location.replace(MINI.page); return; }
+    var inShop = function (p) { return MINI.tipos.indexOf(p.tipo) < 0 || MINI.shop.indexOf(p.id) > -1; };
+    var favOk = function (p) { return showFav ? isFav(p) : inShop(p); };
     var askBtn = function (p) {
       if (WHATSAPP) return '<a class="btn btn-p" href="' + waLink(askText(p)) + '" target="_blank" rel="noopener">Pedir por WhatsApp</a>';
       return '<button class="btn btn-p" type="button" data-ask="' + p.id + '">Consultar</button>';
@@ -107,14 +111,11 @@
       });
       return out + '</select></div></div>';
     };
-    // Acceso rápido a los miniparamotores (subcategoría de Impresión 3D)
-    var MINI = { mat: 'Impresión 3D', tipos: ['Miniparamotores', 'Parapentes'] };
+    // Acceso rápido a la página de miniparamotores
     var miniChip = function () {
       return MINI.tipos.map(function (q) {
-        var n = PRODUCTS.filter(function (p) { return favOk(p) && p.tag === MINI.mat && p.tipo === q; }).length;
-        if (!n) return '';
-        var on = mat === MINI.mat && tipo === q;
-        return '<button class="chip chip-sub" type="button" data-quick="' + esc(q) + '" aria-pressed="' + on + '"><span class="sub-arrow" aria-hidden="true">↳</span>' + q + ' <span>' + n + '</span></button>';
+        var n = PRODUCTS.filter(function (p) { return p.tipo === q; }).length;
+        return n ? '<a class="chip chip-sub" href="' + MINI.page + '"><span class="sub-arrow" aria-hidden="true">↳</span>' + q + ' <span>' + n + '</span></a>' : '';
       }).join('');
     };
     var customBtn = function () {
@@ -132,7 +133,7 @@
         history.replaceState(null, '', location.pathname + (s.length ? '?' + s.join('&') : ''));
       } catch (e) {}
     };
-    // En el móvil se enseñan los productos de 12 en 12
+    // Se enseñan los productos de 12 en 12
     var STEP = 12, shown = STEP, lastKey = '', more = $('more') || document.createElement('button');
     var cut = function () {
       var cards = $('products').querySelectorAll('.card'), rest = Math.max(0, cards.length - shown);
@@ -144,7 +145,7 @@
     var renderShop = function () {
       var mats = uniq(PRODUCTS.map(function (p) { return p.tag; }));
       // Impresión 3D va la primera para que los miniparamotores se vean enseguida
-      if (mats.indexOf(MINI.mat) > 0) { mats.splice(mats.indexOf(MINI.mat), 1); mats.unshift(MINI.mat); }
+      if (mats.indexOf('Impresión 3D') > 0) { mats.splice(mats.indexOf('Impresión 3D'), 1); mats.unshift('Impresión 3D'); }
       if (mat && mats.indexOf(mat) < 0) mats.push(mat);
       var inMat = PRODUCTS.filter(function (p) { return favOk(p) && (!mat || p.tag === mat); });
       var tipos = uniq(PRODUCTS.filter(function (p) { return !mat || p.tag === mat; }).map(function (p) { return p.tipo; }));
@@ -163,7 +164,7 @@
       var key = mat + '|' + tipo + '|' + showFav;
       if (key !== lastKey) { shown = STEP; lastKey = key; }
       cut();
-      $('shop-count').textContent = list.length ? 'Mostrando ' + list.length + ' de ' + PRODUCTS.length + ' productos' : '';
+      $('shop-count').textContent = list.length ? list.length + (list.length === 1 ? ' producto' : ' productos') : '';
       favLabel();
       $('f-fav').textContent = 'Favoritos (' + favs.length + ')';
       $('f-all').setAttribute('aria-pressed', String(!showFav));
@@ -180,10 +181,9 @@
     $('favbtn').addEventListener('click', function (e) { e.preventDefault(); showFav = true; mat = ''; tipo = ''; renderShop(); });
 
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-ask],[data-ask-favs],[data-ask-custom],[data-filter],[data-quick],[data-mat],[data-tipo],[data-reset]');
+      var t = e.target.closest('[data-ask],[data-ask-favs],[data-ask-custom],[data-filter],[data-mat],[data-tipo],[data-reset]');
       if (!t) return;
-      if (t.hasAttribute('data-quick')) { var qt = t.getAttribute('data-quick'), on = mat === MINI.mat && tipo === qt; mat = on ? '' : MINI.mat; tipo = on ? '' : qt; renderShop(); }
-      else if (t.hasAttribute('data-mat')) { mat = t.getAttribute('data-mat'); renderShop(); }
+      if (t.hasAttribute('data-mat')) { mat = t.getAttribute('data-mat'); renderShop(); }
       else if (t.hasAttribute('data-tipo')) { tipo = t.getAttribute('data-tipo'); renderShop(); }
       else if (t.hasAttribute('data-reset')) { mat = ''; tipo = ''; showFav = false; renderShop(); }
       else if (t.hasAttribute('data-filter')) { showFav = t.getAttribute('data-filter') === 'fav'; renderShop(); }
@@ -195,7 +195,7 @@
       else if (t.hasAttribute('data-ask-favs')) prefill('Varios productos', favText());
     });
     document.addEventListener('change', function (e) {
-      if (e.target.hasAttribute && e.target.hasAttribute('data-tipo-select')) { tipo = e.target.value; renderShop(); }
+      if (e.target.hasAttribute && e.target.hasAttribute('data-tipo-select')) { tipo = e.target.value; if (tipo && MINI.tipos.indexOf(tipo) > -1 && !showFav) { location.href = MINI.page; return; } renderShop(); }
     });
   }
 
