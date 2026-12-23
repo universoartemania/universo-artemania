@@ -746,4 +746,4 @@ window.UA_HOME = {
 };
 
 // Estadísticas: código de tu cuenta de GoatCounter (vacío = desactivadas).
-window.UA_STATS = '';
+window.UA_STATS = 'universoartemania';
