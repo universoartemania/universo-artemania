@@ -18,7 +18,10 @@
   // Tu número de WhatsApp con prefijo de país, sin + ni espacios (ejemplo: 34600123456).
   // Si se deja vacío, los botones de consulta llevan al formulario de contacto.
   var WHATSAPP = '34661926299';
-  var PRODUCTS = window.UA_PRODUCTS || [];
+  // Lo más vendido (lista «masVendido» de data.js) sale primero en la tienda
+  var TOP = (window.UA_HOME && window.UA_HOME.masVendido) || [];
+  var PRODUCTS = (window.UA_PRODUCTS || []).map(function (p, i) { var k = TOP.indexOf(p.id); return { p: p, o: k > -1 ? k : TOP.length + i }; })
+    .sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.p; });
 
   function $(id) { return document.getElementById(id); }
   function q(name) {
@@ -129,6 +132,15 @@
         history.replaceState(null, '', location.pathname + (s.length ? '?' + s.join('&') : ''));
       } catch (e) {}
     };
+    // En el móvil se enseñan los productos de 12 en 12
+    var STEP = 12, shown = STEP, lastKey = '', more = $('more') || document.createElement('button');
+    var cut = function () {
+      var cards = $('products').querySelectorAll('.card'), rest = Math.max(0, cards.length - shown);
+      cards.forEach(function (c, i) { c.classList.toggle('later', i >= shown); });
+      more.hidden = !rest;
+      more.textContent = 'Ver más productos (' + rest + ')';
+    };
+    more.addEventListener('click', function () { shown += STEP; cut(); });
     var renderShop = function () {
       var mats = uniq(PRODUCTS.map(function (p) { return p.tag; }));
       // Impresión 3D va la primera para que los miniparamotores se vean enseguida
@@ -148,6 +160,9 @@
         else empty = '<div class="empty"><p>No hay productos con estos filtros.</p><button class="btn btn-o btn-sm" type="button" data-reset>Quitar filtros</button></div>';
       }
       $('products').innerHTML = list.length ? list.map(card).join('') : empty;
+      var key = mat + '|' + tipo + '|' + showFav;
+      if (key !== lastKey) { shown = STEP; lastKey = key; }
+      cut();
       $('shop-count').textContent = list.length ? 'Mostrando ' + list.length + ' de ' + PRODUCTS.length + ' productos' : '';
       favLabel();
       $('f-fav').textContent = 'Favoritos (' + favs.length + ')';
@@ -259,6 +274,22 @@
       $('sent').hidden = true;
       $('form').hidden = false;
       $('form-msg').textContent = 'Al enviar, se abre WhatsApp con tu mensaje ya escrito.';
+    });
+  }
+
+  // ---------- Estadísticas (GoatCounter, sin cookies) ----------
+  // Se activan al escribir el código de la cuenta en UA_STATS, dentro de data.js. Vacío = no se mide nada.
+  if (window.UA_STATS && location.hostname === 'universoartemania.com') {
+    var gc = document.createElement('script');
+    gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
+    gc.setAttribute('data-goatcounter', 'https://' + window.UA_STATS + '.goatcounter.com/count');
+    document.body.appendChild(gc);
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href*="wa.me/"]');
+      if (!a || !window.goatcounter || !window.goatcounter.count) return;
+      var c = a.closest('.card'), o = c && c.querySelector('[data-open]');
+      var what = o ? o.getAttribute('data-open') : 'general';
+      window.goatcounter.count({ path: 'whatsapp-' + what, title: 'WhatsApp: ' + what + ' (' + (document.body.getAttribute('data-page') || 'web') + ')', event: true });
     });
   }
 

@@ -744,3 +744,6 @@ window.UA_HOME = {
  "novedades": ["parapente-zeno", "mini-nevaluz", "estrellas-frozen", "estrella-navidad", "pina-navidad", "mando", "pendientes-palmera", "squishies-taba"],
  "masVendido": ["mini-warp", "bandeja-resina", "pulseras-cierre", "mini-skyzorro", "conjunto-profe", "pulsera-paracord", "mini-qatar", "llaveros-marinas", "pulsera-flor", "huellas"]
 };
+
+// Estadísticas: código de tu cuenta de GoatCounter (vacío = desactivadas).
+window.UA_STATS = '';
