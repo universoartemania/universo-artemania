@@ -359,3 +359,13 @@
 .seo-text p { color: var(--muted); line-height: 1.65; max-width: 75ch; }
 .seo-text a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .seo-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 28px; margin-top: 8px; }
+
+/* Filtros: miniparamotores destacados y desplegable de tipo */
+.chip-sub { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+.chip-sub[aria-pressed="true"] { background: var(--accent); border-style: solid; color: var(--on-accent); }
+.chip[aria-pressed="true"]:hover:not(:disabled) { color: var(--on-accent); }
+.chip-sub .sub-arrow { opacity: 1; margin: 0 4px 0 0; font-weight: 400; }
+.fselect { position: relative; }
+.fselect select { appearance: none; -webkit-appearance: none; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 8px 34px 8px 14px; font: 500 12px var(--sans); letter-spacing: .04em; color: var(--fg); cursor: pointer; min-width: 200px; }
+.fselect select:hover, .fselect select:focus { border-color: var(--accent); outline: none; }
+.fselect::after { content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: 12px; }
