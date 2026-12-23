@@ -105,12 +105,14 @@
       return out + '</select></div></div>';
     };
     // Acceso rápido a los miniparamotores (subcategoría de Impresión 3D)
-    var MINI = { mat: 'Impresión 3D', tipo: 'Miniparamotores' };
+    var MINI = { mat: 'Impresión 3D', tipos: ['Miniparamotores', 'Parapentes'] };
     var miniChip = function () {
-      var n = PRODUCTS.filter(function (p) { return favOk(p) && p.tag === MINI.mat && p.tipo === MINI.tipo; }).length;
-      if (!n) return '';
-      var on = mat === MINI.mat && tipo === MINI.tipo;
-      return '<button class="chip chip-sub" type="button" data-quick aria-pressed="' + on + '"><span class="sub-arrow" aria-hidden="true">↳</span>Miniparamotores <span>' + n + '</span></button>';
+      return MINI.tipos.map(function (q) {
+        var n = PRODUCTS.filter(function (p) { return favOk(p) && p.tag === MINI.mat && p.tipo === q; }).length;
+        if (!n) return '';
+        var on = mat === MINI.mat && tipo === q;
+        return '<button class="chip chip-sub" type="button" data-quick="' + esc(q) + '" aria-pressed="' + on + '"><span class="sub-arrow" aria-hidden="true">↳</span>' + q + ' <span>' + n + '</span></button>';
+      }).join('');
     };
     var customBtn = function () {
       return WHATSAPP
@@ -165,7 +167,7 @@
     document.addEventListener('click', function (e) {
       var t = e.target.closest('[data-ask],[data-ask-favs],[data-ask-custom],[data-filter],[data-quick],[data-mat],[data-tipo],[data-reset]');
       if (!t) return;
-      if (t.hasAttribute('data-quick')) { var on = mat === MINI.mat && tipo === MINI.tipo; mat = on ? '' : MINI.mat; tipo = on ? '' : MINI.tipo; renderShop(); }
+      if (t.hasAttribute('data-quick')) { var qt = t.getAttribute('data-quick'), on = mat === MINI.mat && tipo === qt; mat = on ? '' : MINI.mat; tipo = on ? '' : qt; renderShop(); }
       else if (t.hasAttribute('data-mat')) { mat = t.getAttribute('data-mat'); renderShop(); }
       else if (t.hasAttribute('data-tipo')) { tipo = t.getAttribute('data-tipo'); renderShop(); }
       else if (t.hasAttribute('data-reset')) { mat = ''; tipo = ''; showFav = false; renderShop(); }
