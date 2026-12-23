@@ -94,6 +94,24 @@
       });
       return out + '</div></div>';
     };
+    // Desplegable de tipo: ocupa menos que una fila de botones
+    var tipoSelect = function (values, current, count) {
+      var out = '<div class="frow"><label class="flabel" for="f-tipo">Tipo</label><div class="fselect"><select id="f-tipo" data-tipo-select>' +
+        '<option value="">Todos los tipos</option>';
+      values.forEach(function (v) {
+        var n = count(v);
+        if (n || current === v) out += '<option value="' + esc(v) + '"' + (current === v ? ' selected' : '') + '>' + v + ' (' + n + ')</option>';
+      });
+      return out + '</select></div></div>';
+    };
+    // Acceso rápido a los miniparamotores (subcategoría de Impresión 3D)
+    var MINI = { mat: 'Impresión 3D', tipo: 'Miniparamotores' };
+    var miniChip = function () {
+      var n = PRODUCTS.filter(function (p) { return favOk(p) && p.tag === MINI.mat && p.tipo === MINI.tipo; }).length;
+      if (!n) return '';
+      var on = mat === MINI.mat && tipo === MINI.tipo;
+      return '<button class="chip chip-sub" type="button" data-quick aria-pressed="' + on + '"><span class="sub-arrow" aria-hidden="true">↳</span>Miniparamotores <span>' + n + '</span></button>';
+    };
     var customBtn = function () {
       return WHATSAPP
         ? '<a class="btn btn-p btn-sm" href="' + waLink('Hola, me gustaría encargar una pieza de ' + mat + '.') + '" target="_blank" rel="noopener">Pedir algo a medida</a>'
@@ -111,14 +129,16 @@
     };
     var renderShop = function () {
       var mats = uniq(PRODUCTS.map(function (p) { return p.tag; }));
+      // Impresión 3D va la primera para que los miniparamotores se vean enseguida
+      if (mats.indexOf(MINI.mat) > 0) { mats.splice(mats.indexOf(MINI.mat), 1); mats.unshift(MINI.mat); }
       if (mat && mats.indexOf(mat) < 0) mats.push(mat);
       var inMat = PRODUCTS.filter(function (p) { return favOk(p) && (!mat || p.tag === mat); });
       var tipos = uniq(PRODUCTS.filter(function (p) { return !mat || p.tag === mat; }).map(function (p) { return p.tipo; }));
       if (tipo && tipos.indexOf(tipo) < 0) tipo = '';
       var list = inMat.filter(function (p) { return !tipo || p.tipo === tipo; });
       $('mat-filters').innerHTML =
-        chipRow('mat', 'Material', mats, mat, function (v) { return PRODUCTS.filter(function (p) { return favOk(p) && p.tag === v; }).length; }) +
-        (tipos.length ? chipRow('tipo', 'Tipo', tipos, tipo, function (v) { return inMat.filter(function (p) { return p.tipo === v; }).length; }) : '');
+        chipRow('mat', 'Material', mats, mat, function (v) { return PRODUCTS.filter(function (p) { return favOk(p) && p.tag === v; }).length; }).replace(/(data-mat="Impresión 3D"[^>]*>.*?<\/button>)/, '$1' + miniChip()) +
+        (tipos.length > 1 ? tipoSelect(tipos, tipo, function (v) { return inMat.filter(function (p) { return p.tipo === v; }).length; }) : '');
       var empty = '';
       if (!list.length) {
         if (showFav && !favs.length) empty = '<p class="empty">Aún no has marcado favoritos. Toca el corazón de cualquier producto para guardarlo aquí.</p>';
@@ -143,9 +163,10 @@
     $('favbtn').addEventListener('click', function (e) { e.preventDefault(); showFav = true; mat = ''; tipo = ''; renderShop(); });
 
     document.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-ask],[data-ask-favs],[data-ask-custom],[data-filter],[data-mat],[data-tipo],[data-reset]');
+      var t = e.target.closest('[data-ask],[data-ask-favs],[data-ask-custom],[data-filter],[data-quick],[data-mat],[data-tipo],[data-reset]');
       if (!t) return;
-      if (t.hasAttribute('data-mat')) { mat = t.getAttribute('data-mat'); renderShop(); }
+      if (t.hasAttribute('data-quick')) { var on = mat === MINI.mat && tipo === MINI.tipo; mat = on ? '' : MINI.mat; tipo = on ? '' : MINI.tipo; renderShop(); }
+      else if (t.hasAttribute('data-mat')) { mat = t.getAttribute('data-mat'); renderShop(); }
       else if (t.hasAttribute('data-tipo')) { tipo = t.getAttribute('data-tipo'); renderShop(); }
       else if (t.hasAttribute('data-reset')) { mat = ''; tipo = ''; showFav = false; renderShop(); }
       else if (t.hasAttribute('data-filter')) { showFav = t.getAttribute('data-filter') === 'fav'; renderShop(); }
@@ -155,6 +176,9 @@
         if (p) prefill(p.name, askText(p));
       }
       else if (t.hasAttribute('data-ask-favs')) prefill('Varios productos', favText());
+    });
+    document.addEventListener('change', function (e) {
+      if (e.target.hasAttribute && e.target.hasAttribute('data-tipo-select')) { tipo = e.target.value; renderShop(); }
     });
   }
 
